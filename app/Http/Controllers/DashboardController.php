@@ -17,6 +17,12 @@ class DashboardController extends Controller
             ->whereDate('created_at', today())
             ->sum('quantity');
 
-        return view('dashboard', compact('totalItems', 'totalCategories', 'todayStockIn'));
+        $totalAssetValue = Item::all()->sum(function ($item) {
+            return $item->price * $item->quantity;
+        });
+
+        $lowStocks = Item::where('quantity', '<', 5)->get();
+
+        return view('dashboard', compact('totalItems', 'totalCategories', 'todayStockIn', 'totalAssetValue', 'lowStocks'));
     }
 }
