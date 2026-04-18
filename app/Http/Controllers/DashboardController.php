@@ -23,6 +23,35 @@ class DashboardController extends Controller
 
         $lowStocks = Item::where('quantity', '<', 5)->get();
 
-        return view('dashboard', compact('totalItems', 'totalCategories', 'todayStockIn', 'totalAssetValue', 'lowStocks'));
+        // Chart data: stock movements for last 7 days
+        $chartLabels = [];
+        $chartStockIn = [];
+        $chartStockOut = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $chartLabels[] = $date->translatedFormat('D, d M');
+
+            $chartStockIn[] = Stock::where('type', 'in')
+                ->whereDate('created_at', $date)
+                ->sum('quantity');
+
+            $chartStockOut[] = Stock::where('type', 'out')
+                ->whereDate('created_at', $date)
+                ->sum('quantity');
+        }
+
+        // Recent activities
+        $recentActivities = Stock::with('item')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('dashboard', compact(
+            'totalItems', 'totalCategories', 'todayStockIn',
+            'totalAssetValue', 'lowStocks',
+            'chartLabels', 'chartStockIn', 'chartStockOut',
+            'recentActivities'
+        ));
     }
 }

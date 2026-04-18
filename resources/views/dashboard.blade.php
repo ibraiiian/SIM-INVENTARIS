@@ -67,35 +67,30 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Chart.js Stock Movement -->
             <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl p-6 ambient-shadow flex flex-col h-[420px]">
-                <div class="flex justify-between items-center mb-6">
+                <div class="flex justify-between items-center mb-2">
                     <div>
                         <h3 class="font-headline text-lg font-bold text-on-surface">Stock Movement Summary</h3>
-                        <p class="font-label text-xs text-on-surface-variant mt-1">Mocked chart layout maintained</p>
+                        <p class="font-label text-xs text-on-surface-variant mt-1">Pergerakan stok masuk & keluar 7 hari terakhir</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-label">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#004d40] inline-block"></span> Stok Masuk</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#ba1a1a] inline-block"></span> Stok Keluar</span>
                     </div>
                 </div>
-                <div class="flex-1 relative w-full mt-4 flex items-end pb-8">
-                    <!-- Kept original CSS chart intact as requested by design -->
-                    <div class="absolute left-10 right-0 top-4 bottom-8 overflow-hidden rounded-bl-sm rounded-br-sm">
-                        <svg class="absolute inset-0 h-full w-full" preserveaspectratio="none" viewbox="0 0 100 100">
-                            <defs>
-                                <lineargradient id="primaryGrad" x1="0" x2="0" y1="0" y2="1">
-                                    <stop offset="0%" stop-color="rgba(0, 77, 64, 0.2)"></stop>
-                                    <stop offset="100%" stop-color="rgba(0, 77, 64, 0)"></stop>
-                                </lineargradient>
-                            </defs>
-                            <path d="M0,60 Q15,40 30,55 T50,30 T70,45 T85,20 T100,25 L100,100 L0,100 Z" fill="url(#primaryGrad)"></path>
-                            <path d="M0,60 Q15,40 30,55 T50,30 T70,45 T85,20 T100,25" fill="none" stroke="#004d40" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
-                        </svg>
-                    </div>
+                <div class="flex-1 relative w-full mt-2">
+                    <canvas id="stockChart"></canvas>
                 </div>
             </div>
 
+            <!-- Low Stock Alert -->
             <div class="bg-surface-container-lowest rounded-xl ambient-shadow flex flex-col h-[420px] overflow-hidden">
                 <div class="p-6 pb-4 border-b ghost-border bg-surface-container-lowest sticky top-0 z-10 flex justify-between items-center">
                     <div>
                         <h3 class="font-headline text-lg font-bold text-error flex items-center gap-2"><span class="material-symbols-outlined">warning</span> Low Stock Alert</h3>
                     </div>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-error-container text-on-error-container">{{ $lowStocks->count() }}</span>
                 </div>
                 <div class="flex-1 overflow-y-auto p-0">
                     <ul class="divide-y divide-outline-variant/30">
@@ -119,5 +114,129 @@
                 </div>
             </div>
         </div>
+
+        <!-- Recent Activities -->
+        <div class="bg-surface-container-lowest rounded-xl ambient-shadow overflow-hidden">
+            <div class="p-6 pb-4 border-b ghost-border flex justify-between items-center">
+                <h3 class="font-headline text-lg font-bold text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined">history</span> Aktivitas Terakhir
+                </h3>
+            </div>
+            <div class="divide-y divide-outline-variant/30">
+                @forelse($recentActivities as $activity)
+                <div class="flex items-center gap-4 px-6 py-4 hover:bg-surface-bright transition-colors">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 {{ $activity->type === 'in' ? 'bg-secondary-fixed/30 text-secondary' : 'bg-error-container text-on-error-container' }}">
+                        <span class="material-symbols-outlined text-xl">{{ $activity->type === 'in' ? 'arrow_downward' : 'arrow_upward' }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-body text-sm font-semibold text-on-surface truncate">{{ $activity->item->name ?? '-' }}</p>
+                        <p class="font-label text-xs text-on-surface-variant truncate">{{ $activity->note ?? 'Tidak ada catatan' }}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold {{ $activity->type === 'in' ? 'bg-secondary-fixed/30 text-secondary' : 'bg-error-container text-on-error-container' }}">
+                            {{ $activity->type === 'in' ? '+' : '-' }}{{ $activity->quantity }}
+                        </span>
+                        <p class="font-label text-xs text-on-surface-variant mt-1">{{ $activity->created_at->diffForHumans() }}</p>
+                    </div>
+                </div>
+                @empty
+                <div class="flex flex-col items-center justify-center p-8 text-center text-on-surface-variant">
+                    <span class="material-symbols-outlined text-4xl mb-2 opacity-50">history</span>
+                    <p class="text-sm font-medium">Belum ada aktivitas.</p>
+                </div>
+                @endforelse
+            </div>
+        </div>
     </div>
 </x-app-layout>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('stockChart').getContext('2d');
+
+    const labels = @json($chartLabels);
+    const stockIn = @json($chartStockIn);
+    const stockOut = @json($chartStockOut);
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Stok Masuk',
+                    data: stockIn,
+                    backgroundColor: 'rgba(0, 77, 64, 0.7)',
+                    borderColor: '#004d40',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    order: 2,
+                },
+                {
+                    label: 'Stok Keluar',
+                    data: stockOut,
+                    backgroundColor: 'rgba(186, 26, 26, 0.6)',
+                    borderColor: '#ba1a1a',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    order: 1,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index',
+            },
+            plugins: {
+                legend: {
+                    display: false,
+                },
+                tooltip: {
+                    backgroundColor: '#2e3132',
+                    titleFont: { family: 'Inter', size: 12, weight: '600' },
+                    bodyFont: { family: 'Inter', size: 11 },
+                    padding: 12,
+                    cornerRadius: 8,
+                    boxPadding: 4,
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y + ' unit';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        font: { family: 'Inter', size: 11 },
+                        color: '#707975',
+                    },
+                    border: { display: false },
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(191, 201, 196, 0.2)',
+                        drawBorder: false,
+                    },
+                    ticks: {
+                        font: { family: 'Inter', size: 11 },
+                        color: '#707975',
+                        stepSize: 10,
+                        callback: function(val) { return val + ' unit'; }
+                    },
+                    border: { display: false },
+                }
+            }
+        }
+    });
+});
+</script>

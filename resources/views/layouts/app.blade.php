@@ -109,11 +109,11 @@ body {
     <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
-                <span class="material-symbols-outlined text-2xl">medical_services</span>
+                <span class="material-symbols-outlined text-2xl">inventory_2</span>
             </div>
             <div>
-                <h1 class="font-headline text-xl font-bold text-primary tracking-tighter">Curator Admin</h1>
-                <p class="font-label text-xs text-on-surface-variant mt-0.5">Central Inventory</p>
+                <h1 class="font-headline text-xl font-bold text-primary tracking-tighter">SIM Inventaris</h1>
+                <p class="font-label text-xs text-on-surface-variant mt-0.5">Sistem Manajemen</p>
             </div>
         </div>
         <button @click="sidebarOpen = false" class="md:hidden text-on-surface-variant flex items-center">
