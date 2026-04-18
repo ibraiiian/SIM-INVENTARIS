@@ -19,6 +19,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \App\Models\Stock::observe(\App\Observers\StockObserver::class);
     }
 }

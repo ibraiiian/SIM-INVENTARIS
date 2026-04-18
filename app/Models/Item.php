@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Item extends Model
 {
-    protected $fillable = ['category_id', 'name', 'sku', 'unit', 'price', 'image'];
+    protected $fillable = ['category_id', 'name', 'sku', 'unit', 'price', 'quantity', 'image'];
 
     public function category(): BelongsTo
     {
