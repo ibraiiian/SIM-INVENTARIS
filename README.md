@@ -7,8 +7,16 @@ Aplikasi Sistem Informasi Manajemen Inventaris berbasis web yang dibangun menggu
 - Manajemen Kategori Barang
 - Manajemen Data Barang
 - Manajemen Stok Barang (Barang Masuk / Keluar)
-- Notifikasi Stok Menipis (Low Stock Alert)
+- Notifikasi Stok Menipis (Low Stock Alert), muncul di dashboard saat stok di bawah 5
+- Laporan Stok dengan filter kategori dan total nilai aset (khusus admin)
 - Hak Akses Berbasis Peran (Role-Based Access Control)
+
+## Teknologi
+
+- Laravel 12 dan PHP 8.2+
+- Blade, Alpine.js, dan Tailwind CSS 3, dibangun dengan Vite 7
+- Laravel Breeze untuk login
+- SQLite sebagai database bawaan di `.env.example`, bisa diganti MySQL
 
 ## Kredensial Login (Default)
 
@@ -20,7 +28,7 @@ Memiliki akses penuh ke seluruh fitur aplikasi.
 - **Password:** `password`
 
 ### 2. Staff Inventory (User)
-Memiliki akses terbatas sesuai dengan tugas operasional inventaris.
+Bisa melihat dashboard serta mencatat barang masuk dan keluar. Kategori, data barang, dan laporan stok hanya untuk admin.
 - **Email:** `staff@example.com`
 - **Password:** `password`
 
